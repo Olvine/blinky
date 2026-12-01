@@ -9,6 +9,7 @@ The first project of the Vivado tutorial: an LED blinker on the KCU105.
 | `sim/tb/blink_tb.sv` | Self-checking testbench (simulation top `blink_tb`) |
 | `sim/wave/blink_tb.wcfg` | Waveform configuration used in the tutorial |
 | `constraints/pins.xdc`, `timing.xdc` | SYSCLK_125 (G10/F10, LVDS), CPU_RESET (AN8), GPIO_LED_0 (AP8); 8 ns clock |
+| `constraints/config.xdc` | Configuration bank voltage (CFGBVS, CONFIG_VOLTAGE); added after the tutorial |
 
 **Tool:** Vivado 2025.2  ·  **Board:** AMD KCU105 (xcku040-ffva1156-2-e, board part `xilinx.com:kcu105:part0:1.7`)
 
@@ -16,14 +17,6 @@ The first project of the Vivado tutorial: an LED blinker on the KCU105.
 vivado -mode batch -source scripts/create_project.tcl   # recreate the project under build/
 vivado -mode batch -source scripts/build.tcl            # or: full batch build to bitstream
 ```
-
-## Continuous integration
-
-`.github/workflows/vivado-build.yml` runs on every push to `main`, on pull requests and on demand. It needs a
-**self-hosted Linux runner with Vivado 2025.2** and the extra label `vivado` (GitHub's hosted runners have no
-Vivado). Set the repository variable `VIVADO_SETTINGS` if Vivado's `settings64.sh` is not at
-`/opt/Xilinx/2025.2/Vivado/settings64.sh`. The build reports, bitstream and debug-probes file are kept as a
-workflow artifact for 30 days.
 
 ---
 
