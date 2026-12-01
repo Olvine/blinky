@@ -1,0 +1,119 @@
+# Blink on the KCU105
+
+The first project of the Vivado tutorial: an LED blinker on the KCU105.
+
+| Path | Contents |
+|---|---|
+| `rtl/modules/blink.sv` | Portable blinker core: toggles the LED every `HALF_PERIOD` cycles, synchronous active-high reset |
+| `rtl/top/blink_kcu105.sv` | Board top: IBUFDS for the 125 MHz differential clock, two-flop reset synchronizer, `HALF_PERIOD = 62_500_000` (one blink per second) |
+| `sim/tb/blink_tb.sv` | Self-checking testbench (simulation top `blink_tb`) |
+| `sim/wave/blink_tb.wcfg` | Waveform configuration used in the tutorial |
+| `constraints/pins.xdc`, `timing.xdc` | SYSCLK_125 (G10/F10, LVDS), CPU_RESET (AN8), GPIO_LED_0 (AP8); 8 ns clock |
+
+**Tool:** Vivado 2025.2  ·  **Board:** AMD KCU105 (xcku040-ffva1156-2-e, board part `xilinx.com:kcu105:part0:1.7`)
+
+```bash
+vivado -mode batch -source scripts/create_project.tcl   # recreate the project under build/
+vivado -mode batch -source scripts/build.tcl            # or: full batch build to bitstream
+```
+
+---
+
+## Repository template
+
+This repository template keeps **design sources under Git** and **Vivado-generated project/build files outside source control**.
+
+## Expected tool
+
+Edit `tool_versions.txt` and `scripts/project_config.tcl` for the exact Vivado release and FPGA part used by your design.
+
+## Repository layout
+
+```text
+FPGA_Project_Template/
+├── rtl/                 # Synthesizable HDL
+├── constraints/         # XDC constraints
+├── ip/                  # AMD XCI and custom IP source repositories
+├── bd/                  # IP Integrator block design sources
+├── sim/                 # Testbenches, models, vectors, wave configs
+├── scripts/             # Project creation, build, and report Tcl
+├── docs/                # Architecture/design documentation
+├── reports/baseline/    # Optional reviewed reference reports only
+├── releases/            # Optional release notes/manifest; binaries normally GitLab artifacts
+└── build/               # GENERATED - ignored by Git
+```
+
+## First-time setup
+
+1. Edit `scripts/project_config.tcl`:
+   - project name
+   - FPGA part
+   - top module
+   - simulation top
+2. Add your RTL to `rtl/`.
+3. Add constraints to `constraints/`.
+4. Add XCI files to `ip/amd/` and custom packaged IP to `ip/custom/`.
+5. Add testbenches to `sim/tb/`.
+
+## Create/open project
+
+```bash
+vivado -mode batch -source scripts/create_project.tcl
+vivado build/vivado/fpga_project/fpga_project.xpr
+```
+
+If you change `project_name` in `project_config.tcl`, use the resulting path instead.
+
+## Batch build
+
+```bash
+vivado -mode batch -source scripts/build.tcl
+```
+
+Generated outputs go below `build/` and should not be committed.
+
+## Reports
+
+`scripts/reports.tcl` has two levels:
+
+- `basic` (default): timing summary, utilization, DRC, methodology, clock
+  interaction, route status and `build_summary.rpt`. Run automatically by
+  `build.tcl` and CI.
+- `full`: `basic` plus clocks, CDC, detailed timing, IO, control sets,
+  RAM/clock utilization, power, QoR and design analysis. Run on demand;
+  extended reports never fail a build.
+
+```bash
+# After a build, without rebuilding
+vivado -mode batch -source scripts/reports.tcl -tclargs full
+
+# Build and generate the full set in one go
+vivado -mode batch -source scripts/build.tcl -tclargs full
+```
+
+In the Vivado GUI Tcl console: `set report_level full; source scripts/reports.tcl`.
+
+Reports are written to `build/reports/` (not committed).
+
+## Git workflow
+
+```bash
+git switch main
+git pull
+git switch -c feature/123-my-change
+
+# edit/test
+git status
+git diff
+git add rtl constraints ip bd sim scripts
+git commit -m "Add my FPGA feature"
+git push -u origin feature/123-my-change
+```
+
+Create a GitLab Merge Request from the feature branch to `main`. After review/CI passes, merge it and delete the feature branch.
+
+## What belongs in Git
+
+Commit HDL, XDC, Tcl, `.xci`, `.bd`, custom IP sources, testbenches, deterministic simulation vectors, wave configuration, documentation, and tool-version metadata.
+
+Do not normally commit `.runs`, `.cache`, `.gen`, `.Xil`, simulator databases, implementation checkpoints, bitstreams, debug probes, or ordinary generated reports. Publish release binaries/reports as GitLab CI artifacts or GitLab Releases.
